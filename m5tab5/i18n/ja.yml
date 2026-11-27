@@ -51,12 +51,16 @@ ja:
     "4 Characters": "4萬"
     # ui.c
     "4 Dots": "4筒"
+    # guide.c
+    "4 in a row in one suit. The shortest run; three is a chow.": "同じ種類で4枚の連続。いちばん短い連順。3枚なら順子。"
     # ui.c
     "5 Bamboo": "5索"
     # ui.c
     "5 Characters": "5萬"
     # ui.c
     "5 Dots": "5筒"
+    # guide.c
+    "5 in a row in one suit.": "同じ種類で5枚の連続。"
     # guide.c
     "5-6-7-8-9 in one suit. A run of 5 with a small bonus.": "同じ種類の5-6-7-8-9。5連順に少しボーナス。"
     # ui.c
@@ -67,18 +71,24 @@ ja:
     "6 Characters": "6萬"
     # ui.c
     "6 Dots": "6筒"
+    # guide.c
+    "6 in a row in one suit.": "同じ種類で6枚の連続。"
     # ui.c
     "7 Bamboo": "7索"
     # ui.c
     "7 Characters": "7萬"
     # ui.c
     "7 Dots": "7筒"
+    # guide.c
+    "7 in a row in one suit.": "同じ種類で7枚の連続。"
     # ui.c
     "8 Bamboo": "8索"
     # ui.c
     "8 Characters": "8萬"
     # ui.c
     "8 Dots": "8筒"
+    # guide.c
+    "8 in a row in one suit. Nine is a full straight.": "同じ種類で8枚の連続。9枚なら一気通貫。"
     # ui.c
     "9 Bamboo": "9索"
     # ui.c
@@ -287,8 +297,6 @@ ja:
     "Loaded a finished game to watch.": "終わった対局を読み込んで観た。"
     # ui.c
     "Loaded deal · Firsts only": "読み込んだ配牌 · 初めての役のみ"
-    # guide.c
-    "Longer runs in one suit score more. Run of 4: +6 · 5: +9 · 6: +13 · 7: +18 · 8: +24.": "同じ種類で長く続くほど高得点。4連：+6 · 5：+9 · 6：+13 · 7：+18 · 8：+24。"
     # ui.c
     "Looking for a code…": "コードを探しています…"
     # ui.c
@@ -382,7 +390,15 @@ ja:
     # guide.c
     "Royal flush": "ロイヤルフラッシュ"
     # guide.c
+    "Run of 4": "4連順"
+    # guide.c
     "Run of 5": "5連順"
+    # guide.c
+    "Run of 6": "6連順"
+    # guide.c
+    "Run of 7": "7連順"
+    # guide.c
+    "Run of 8": "8連順"
     # ui.c
     "SECRET · GAME %d": "シークレット · 第%d局"
     # ui.c

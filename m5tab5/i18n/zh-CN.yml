@@ -51,12 +51,16 @@ zh-CN:
     "4 Characters": "四万"
     # ui.c
     "4 Dots": "四筒"
+    # guide.c
+    "4 in a row in one suit. The shortest run; three is a chow.": "同花色4张连续。最短的连顺，三张是顺子。"
     # ui.c
     "5 Bamboo": "五条"
     # ui.c
     "5 Characters": "五万"
     # ui.c
     "5 Dots": "五筒"
+    # guide.c
+    "5 in a row in one suit.": "同花色5张连续。"
     # guide.c
     "5-6-7-8-9 in one suit. A run of 5 with a small bonus.": "同花色五六七八九。相当于五连顺，再多加一点分。"
     # ui.c
@@ -67,18 +71,24 @@ zh-CN:
     "6 Characters": "六万"
     # ui.c
     "6 Dots": "六筒"
+    # guide.c
+    "6 in a row in one suit.": "同花色6张连续。"
     # ui.c
     "7 Bamboo": "七条"
     # ui.c
     "7 Characters": "七万"
     # ui.c
     "7 Dots": "七筒"
+    # guide.c
+    "7 in a row in one suit.": "同花色7张连续。"
     # ui.c
     "8 Bamboo": "八条"
     # ui.c
     "8 Characters": "八万"
     # ui.c
     "8 Dots": "八筒"
+    # guide.c
+    "8 in a row in one suit. Nine is a full straight.": "同花色8张连续。九张是一条龙。"
     # ui.c
     "9 Bamboo": "九条"
     # ui.c
@@ -287,8 +297,6 @@ zh-CN:
     "Loaded a finished game to watch.": "载入一局已结束的牌局来观看。"
     # ui.c
     "Loaded deal · Firsts only": "载入的牌 · 仅计首次达成"
-    # guide.c
-    "Longer runs in one suit score more. Run of 4: +6 · 5: +9 · 6: +13 · 7: +18 · 8: +24.": "同花色连得越长分越高。4连：+6 · 5：+9 · 6：+13 · 7：+18 · 8：+24。"
     # ui.c
     "Looking for a code…": "正在寻找代码…"
     # ui.c
@@ -382,7 +390,15 @@ zh-CN:
     # guide.c
     "Royal flush": "皇家同花顺"
     # guide.c
+    "Run of 4": "四连顺"
+    # guide.c
     "Run of 5": "五连顺"
+    # guide.c
+    "Run of 6": "六连顺"
+    # guide.c
+    "Run of 7": "七连顺"
+    # guide.c
+    "Run of 8": "八连顺"
     # ui.c
     "SECRET · GAME %d": "隐藏成就 · 第%d局"
     # ui.c
