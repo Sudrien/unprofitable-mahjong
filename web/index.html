@@ -173,6 +173,7 @@ dialog.share .buttons { display: flex; gap: 8px; justify-content: flex-end; marg
 .notice { border-left: 3px solid var(--accent); background: var(--raised); padding: 12px 14px; border-radius: 0 8px 8px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .notice.warn { border-left-color: var(--warn); }
 .notice p { margin: 0; min-width: 0; }
+.notice .tile.inline { display: inline-block; width: 1.1em; padding: 1px; margin: 0 .25em 0 0; vertical-align: -.3em; box-shadow: 0 1px 0 var(--edge); }
 .notice .big { font-family: var(--f-display); font-size: 1.25rem; }
 
 .guide summary { cursor: pointer; font-family: var(--f-display); font-size: 1.15rem; font-weight: 700; }
@@ -2097,11 +2098,12 @@ function render() {
     const group = k => k < 31 ? [27, 28, 29, 30] : [31, 32, 33];
     for (let k = 27; k < 34; k++) if (rem[k] === 1 && !group(k).every(g => rem[g] > 0)) lone.push(k);
     if (lone.length) {
-      const fix = undo.length;
+      // Each lone honor is named with its tile beside the name.
+      const fix = undo.length, thumb = k => `<span class="tile mini inline" aria-hidden="true">${face(k)}</span>`;
       n = `<div class="notice warn"><p>${L(
-        `A lone ${lone.map(k => HON_NAMES[k - 27]).join(' and a lone ')} can never be cleared now.` + (fix ? ' Undo to fix it.' : ''),
-        `${lone.map(k => JA_HON[k - 27]).join('と')}が1枚だけ残り、もう消せません。` + (fix ? '元に戻して直そう。' : ''),
-        `${lone.map(k => ZH_HON[k - 27]).join('和')}只剩一张，已经无法清除。` + (fix ? '撤销来补救。' : ''))}</p>${fix ? undoBtn : ''}</div>`;
+        `A lone ${lone.map(k => thumb(k) + HON_NAMES[k - 27]).join(' and a lone ')} can never be cleared now.` + (fix ? ' Undo to fix it.' : ''),
+        `${lone.map(k => thumb(k) + JA_HON[k - 27]).join('と')}が1枚だけ残り、もう消せません。` + (fix ? '元に戻して直そう。' : ''),
+        `${lone.map(k => thumb(k) + ZH_HON[k - 27]).join('和')}只剩一张，已经无法清除。` + (fix ? '撤销来补救。' : ''))}</p>${fix ? undoBtn : ''}</div>`;
     }
   }
   $('notice').innerHTML = n;
