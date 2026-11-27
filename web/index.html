@@ -1945,8 +1945,9 @@ const minis = ks => ks.map(k => `<span class="tile mini">${face(k)}</span>`).joi
 /* ---------- goals: up to three sets to aim for ---------- */
 // Chosen from their cards in Sets and scores, kept in this browser, shown
 // pinned above the table with how far each one's First and Full have
-// come, and each met -- with a banner, and then dropped -- the next time
-// its set is cleared. A run card's goal is any run.
+// come. A goal stays until its set is Full: a clear of it says so with a
+// banner, once a game, and the Full that ends it, at a game's end, is
+// marked Goal met and drops it. A run card's goal is any run.
 const GOAL_KEY = 'unprofitable-mahjong-goal', MAX_GOALS = 3;
 let goals = [];
 try {
@@ -1984,15 +1985,28 @@ function renderGoal() {
   el.hidden = false;
   el.querySelectorAll('[data-unset]').forEach(b => b.onclick = () => toggleGoal(goals[+b.dataset.unset]));
 }
-// A clear meets every goal it matches: each dropped, one banner for them.
+// A clear of a goal's set counts toward its Full: one banner a game for
+// the goals it matches, with how far the Full has come. The goal stays;
+// dropGoals ends it when the Full is earned.
 function meetGoals(t, kinds, v, award) {
-  if (replaying || !goals.some(g => goalMatches(g, t))) return;
-  goals = goals.filter(g => !goalMatches(g, t));
-  saveGoals();
-  const met = { kind: 'goal', kicker: L('Goal met', '目標達成', '目标达成') + ' · ' + gameNo(thisGame()) };
+  if (replaying || S.loaded) return;
+  const hit = goals.filter(g => goalMatches(g, t) && !(S.goalHit || []).includes(g));
+  if (!hit.length) return;
+  S.goalHit = (S.goalHit || []).concat(hit);
+  const now = thisGame(), keys = hit[0] === 'run' ? RUNS.map(n => 'run of ' + n) : [hit[0]];
+  const deals = Math.min(FULL_OF, Math.max(0, ...keys.map(k => dealsIn((played.get(k) || []).filter(x => x.g > now - FULL_IN && (isDone(x) || x.g === now))))));
+  const met = { kind: 'goal', kicker: L(`Goal · Full ${deals} of ${FULL_OF}`, `目標 · フル ${FULL_OF}局中${deals}局`, `目标 · 全满 ${FULL_OF}局中${deals}局`) + ' · ' + gameNo(now) };
   if (LIMIT.has(t)) celebrate(t, kinds, v, met);
   else setTimeout(() => banner(t, kinds, met), award ? 2800 : 0);
-  if (typeof buildGuide === 'function') buildGuide();
+  renderGoal();
+}
+// A Full earned ends every goal it answers. Returns whether any ended.
+function dropGoals(t) {
+  if (!goals.some(g => goalMatches(g, t))) return false;
+  goals = goals.filter(g => !goalMatches(g, t));
+  saveGoals();
+  renderGoal();
+  return true;
 }
 
 function render() {
@@ -2215,18 +2229,18 @@ function giveFull(t) {
 function endAwards() {
   if (S.loaded) return 0;
   const g = thisGame();
-  let last = null, n = 0, fell = false;
+  let last = null, n = 0, fell = false, met = false;
   for (const [t, gs] of played) {
     if (!gs.some(x => x.g === g && x.d === false)) continue;
     gs.forEach(x => { if (x.g === g) delete x.d; });
-    if (!fulls.has(t) && dealsIn(gs.filter(isDone)) >= FULL_OF) { fell = giveFull(t) || fell; last = t; n++; }
+    if (!fulls.has(t) && dealsIn(gs.filter(isDone)) >= FULL_OF) { fell = giveFull(t) || fell; met = dropGoals(t) || met; last = t; n++; }
   }
   writeMap(PLAYED_KEY, played);
   if (!n) return 0;
   const e = S.log.filter(x => x.t === last || (x.t === 'triple chow' && last === 'mixed triple chow')).pop();
   const kinds = e ? e.k : [];
   if (typeof banner === 'function' && typeof $ === 'function') banner(last, kinds, { kind: 'full',
-    kicker: (n > 1 ? L(`Full · ${n} sets`, `フル · ${n}役`, `全满 · ${n}种`) : L(`Full · ${FULL_OF} of ${FULL_IN} games`, `フル · ${FULL_IN}局中${FULL_OF}局`, `全满 · ${FULL_IN}局中${FULL_OF}局`)) + ' · ' + gameNo(g) });
+    kicker: (met ? L('Goal met', '目標達成', '目标达成') + ' · ' : '') + (n > 1 ? L(`Full · ${n} sets`, `フル · ${n}役`, `全满 · ${n}种`) : L(`Full · ${FULL_OF} of ${FULL_IN} games`, `フル · ${FULL_IN}局中${FULL_OF}局`, `全满 · ${FULL_IN}局中${FULL_OF}局`)) + ' · ' + gameNo(g) });
   if (fell) celebrate(last, kinds, FIRSTS.length,
     { kicker: L(`Every set full · ${gameNo(g)}`, `すべての役がフル · ${gameNo(g)}`, `所有组合全满 · ${gameNo(g)}`), name: CAPITAL_NAME });
   buildGuide();

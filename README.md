@@ -46,7 +46,7 @@ The in-game **Sets and scores** guide shows every set with example tiles and its
 - **The Capital is Gone:** make every set Full. Its river fills with each Full.
 - **High Score:** 500 points in one game. It isn't a hand, so it's no part of either river.
 
-**Goals:** any set's card in the guide has *Make this a goal*, for up to three at once, until the set is Full. In the browser they sit above the table, each with how far its First and Full have come; on the Tab5, beside the buttons, by name, and the Sets list marks their cards. The next time you clear one of those sets a banner says *Goal met* and that goal clears. A run's card means any run. Kept on the device.
+**Goals:** any set's card in the guide has *Make this a goal*, for up to three at once, until the set is Full. In the browser they sit above the table, each with how far its First and Full have come; on the Tab5, beside the buttons, by name, and the Sets list marks their cards. In the browser a goal stays until its set is Full: clearing it shows a banner once a game with how far its Full has come, and the Full that ends it, at the end of a game, is marked *Goal met* and clears the goal. On the Tab5, the next time you clear one of those sets a banner says *Goal met* and that goal clears. A run's card means any run. Kept on the device.
 
 There are also some **secret** achievements. They don't appear in the guide until you find them, and they're no part of either river.
 
