@@ -242,7 +242,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/fatfs
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_abi:
     component_hash: 75217cdb6602bfda8575e57da45a343dcf510c565bf78dbcbef7253885300d15
     dependencies:
@@ -254,7 +254,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_abi
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_abi_camera:
     component_hash: 38a3b7f6a34ec068234de779d5bb24d36e75ab9cd78fb4b8f0c678b8add07a59
     dependencies:
@@ -264,7 +264,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_abi_camera
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_abi_nvs:
     component_hash: be120ce338b120e8b3710da94a748f692f74c6e486cb4fb0273e34edd31b6bf8
     dependencies:
@@ -274,9 +274,9 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_abi_nvs
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_box_calls:
-    component_hash: 497d527f2f666b2dbd54554d15131307d68b0ffac99ae24ae4737bb8cef10bc6
+    component_hash: 79dcdcc6db30c8bbd91c3d215647d3ae8bb1670ff5d5b65b31531624ba4ddb19
     dependencies:
     - name: idf
       version: '>=5.4.2'
@@ -284,9 +284,9 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_box_calls
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_box_libc:
-    component_hash: 6324de748ee3f6f16d22315125b619e877fb443a5dce85d269cd24705f38f9d2
+    component_hash: f7795ddc7390382178ad6dca0e8475b06f91d4135cec635e6db63414d9994ed7
     dependencies:
     - name: idf
       version: '>=5.4.2'
@@ -294,7 +294,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_box_libc
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_camera:
     component_hash: 3204226d48875c1cd42041cc06a357d8d284bf6aae11e292854984889e93a327
     dependencies:
@@ -306,7 +306,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_camera
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_drivers:
     component_hash: 5fad8482a4464776762f7a37aacd2ee8584b126435a55405fc609d53f9b4cde3
     dependencies:
@@ -320,7 +320,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_drivers
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_graphics_handler:
     component_hash: 618a230cdfc3c0b4473f45767d423b48ebf3a96473e00f9a9fcf461020473230
     dependencies:
@@ -332,7 +332,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_graphics_handler
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_libversions:
     component_hash: 4f3a537e239c3d0f3037c05576cd83517a309ce11c618f8a817869848b90c967
     dependencies:
@@ -342,7 +342,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_libversions
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_nvs_handler:
     component_hash: feb39438ed7d5c484b7dc4b239fa0fcd104206b02a775f59d4abc68f2784470b
     dependencies:
@@ -352,7 +352,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_nvs_handler
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_storage_handler:
     component_hash: 9900fcd72438bfd9099d658ef707e3dad8827688048df368b4006d006e66bb2f
     dependencies:
@@ -362,7 +362,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_storage_handler
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   feckless_umode:
     component_hash: b6df2ea9b174b89175b9a66a5e1c0521511a22dfb0eaf1535484dbe0e2aa0610
     dependencies:
@@ -374,7 +374,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_umode
       type: git
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   idf:
     source:
       type: idf
@@ -398,7 +398,7 @@ dependencies:
     - esp32h4
     - esp32s31
     - linux
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
   usb_host_uac:
     component_hash: a56895ab478bee0e11cbfa3c32497b5860cf7b46498e43244ed3fe2168368c2d
     dependencies:
@@ -420,7 +420,7 @@ dependencies:
     - esp32p4
     - esp32h4
     - linux
-    version: dbbb18304ac1bb7c587382d55d92a2bcbf1f86ef
+    version: 80283a8e7531af312876f8013875ef81b0215a95
 direct_dependencies:
 - espressif/cmake_utilities
 - fatfs
