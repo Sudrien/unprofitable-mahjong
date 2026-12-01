@@ -752,9 +752,52 @@ static void draw_hand(void)
     }
 }
 
+/* The lone-honor notice's tiles, each in front of its name: a gap of
+ * no-break spaces (U+00A0, drawn as a space, never broken at) as wide as
+ * a small tile and a little more, found again in each wrapped row. */
+#define LONE_GAP_MAX (8)
+#define NBSP "\xC2\xA0"
+static void lone_gap(char *buf, size_t cap)
+{
+    const int sp = gfx_text_w(NBSP, TXT);
+    int n = sp > 0 ? (tilefaces_S.w + 8 + sp - 1) / sp : 3;
+    if (n < 1) n = 1;
+    if (n > LONE_GAP_MAX) n = LONE_GAP_MAX;
+    size_t at = 0;
+    for (int i = 0; i < n && at + 2 < cap; i++) { buf[at++] = '\xC2'; buf[at++] = '\xA0'; }
+    buf[at] = 0;
+}
+static void lone_tiles(int x, int y, const char *s, int w, int rows, uint8_t lone)
+{
+    int h = 0;      /* the next lone honor, by bit */
+    const int tdy = (GFX_GLYPH_H(TXT) - tilefaces_S.h) / 2;
+    int row = 0;
+    for (const char *p = s; p && *p && row < rows; row++) {
+        const char *next;
+        const size_t len = gfx_wrap_line(p, TXT, w, &next);
+        for (size_t i = 0; i + 1 < len; i++) {
+            if ((uint8_t)p[i] != 0xC2 || (uint8_t)p[i + 1] != 0xA0) continue;
+            size_t e = i;
+            while (e + 1 < len && (uint8_t)p[e] == 0xC2 && (uint8_t)p[e + 1] == 0xA0) e += 2;
+            while (h < 7 && !(lone & (1u << h))) h++;
+            if (h >= 7) return;
+            char pre[320];
+            snprintf(pre, sizeof pre, "%.*s", (int)i, p);
+            char gp[LONE_GAP_MAX * 2 + 1];
+            snprintf(gp, sizeof gp, "%.*s", (int)(e - i), p + i);
+            const int gx = x + gfx_text_w(pre, TXT), gw = gfx_text_w(gp, TXT);
+            tiledraw_tile(&tilefaces_S, 27 + h, gx + (gw - tilefaces_S.w - 6) / 2, y + row * LINE + tdy, TILEDRAW_EDGE_S);
+            h++;
+            i = e - 1;
+        }
+        p = next;
+    }
+}
+
 static void draw_status(void)
 {
-    char l1[320] = "", l2[320] = "", tmp[160];
+    char l1[320] = "", l2[320] = "", tmp[256];
+    uint8_t lone_k = 0;     /* the lone honors whose tiles go in l2 */
     uint16_t c2 = C_MUTED;
     uint8_t k[UM_MAX_SEL];
     const int n = um_sel_kinds(&s_g, s_sel, k);
@@ -782,13 +825,18 @@ static void draw_status(void)
         if (esp_timer_get_time() < s_hint_until) snprintf(l2, sizeof l2, "%s", _("The glowing tiles make a set."));
         else if (lone) {
             /* "A lone East wind and a lone Red dragon ...": the names
-             * joined first, then put into the sentence whole */
+             * joined first, then put into the sentence whole. Each name
+             * has its tile in front of it, drawn into a gap of no-break
+             * spaces the wrap keeps whole (lone_tiles) */
+            char gap[LONE_GAP_MAX * 2 + 1];
+            lone_gap(gap, sizeof gap);
             size_t at = 0;
             tmp[0] = 0;
             for (int h = 0; h < 7; h++) if (lone & (1u << h)) {
-                at += (size_t)snprintf(tmp + at, sizeof tmp - at, "%s%s", at ? _(" and a lone ") : "", kind_name(27 + h));
+                at += (size_t)snprintf(tmp + at, sizeof tmp - at, "%s%s%s", at ? _(" and a lone ") : "", gap, kind_name(27 + h));
                 if (at >= sizeof tmp) break;
             }
+            lone_k = lone;
             at = (size_t)snprintf(l2, sizeof l2, _("A lone %s can never be cleared now."), tmp);
             if (s_undo_n && at < sizeof l2) snprintf(l2 + at, sizeof l2 - at, "%s", _(" Undo to fix it."));
             c2 = C_WARN;
@@ -853,6 +901,7 @@ static void draw_status(void)
     if (rows > 3) rows = 3;
     if (rows < 1) rows = 1;
     if (l2[0]) gfx_draw_para(M_X, y, l2, TXT, w, LINE, rows, c2);
+    if (l2[0] && lone_k) lone_tiles(M_X, y, l2, w, rows, lone_k);
 }
 
 static void draw_buttons(void)
