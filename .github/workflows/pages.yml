@@ -32,11 +32,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Built and deployed in two jobs, as deploy-pages asks: the artifact is
+  # uploaded by one job and found by the next, rather than looked up in
+  # the same job that uploaded it.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -51,10 +51,20 @@ jobs:
           grep -q "data-build=\"${GITHUB_SHA}\"" _site/index.html
 
       - name: Upload
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+          name: github-pages
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages

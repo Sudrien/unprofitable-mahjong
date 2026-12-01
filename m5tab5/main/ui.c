@@ -394,18 +394,19 @@ static int discard_kind(void)
 /* Chosen from a set's card in the Sets list, kept with the settings,
  * shown beside the buttons with how far each one's First and Full have
  * come, and each met -- a banner, then dropped -- the next time its set
- * is cleared. A run's card means any run. */
+ * is cleared. Each run length is its own card and goal; a goal of
+ * SAVE_GOAL_RUN, any run, saved before they were split, still works. */
 #define GOAL_N      (3)
 #define GOALS_LAND_W (380)      /* the panel's width in landscape, which the buttons make room for */
 static struct { int x, y, w, h; } s_goal_box;
 static struct { int64_t at; um_set_t t; uint8_t n, k[UM_MAX_SEL]; uint32_t game; } s_goalmet;   /* a "Goal met" banner to come */
 
 static bool is_run(um_set_t t) { return t >= UM_RUN4 && t <= UM_RUN8; }
-static uint8_t goal_key(um_set_t t) { return is_run(t) ? SAVE_GOAL_RUN : (uint8_t)t; }
+static uint8_t goal_key(um_set_t t) { return (uint8_t)t; }
 static bool goal_matches(uint8_t g, um_set_t t) { return g && (g == SAVE_GOAL_RUN ? is_run(t) : g == t); }
 static int goal_count(void) { int n = 0; for (int i = 0; i < GOAL_N; i++) n += s_prefs.goals[i] != 0; return n; }
 static bool goal_has(uint8_t g) { for (int i = 0; i < GOAL_N; i++) if (s_prefs.goals[i] == g) return true; return false; }
-/* nothing left to aim for: Full (every run length, for the runs) */
+/* nothing left to aim for: Full (every run length, for an old any-run goal) */
 static bool goal_all_done(uint8_t g)
 {
     if (g != SAVE_GOAL_RUN) return s_ach.full[g].game != 0;
@@ -1353,13 +1354,11 @@ static int guide_tiles(const guide_item_t *g, int w, int *tx, int *ty)
 }
 
 /* What the achievements say of a set's card: a First (done), and Full.
- * The runs card stands for every run length, as on the web: done when
- * any length has a First, full when any is Full. */
+ * Each run length has a card of its own, as on the web. */
 static void item_marks(um_set_t t, bool *done, bool *full)
 {
     *done = *full = false;
-    for (int r = UM_RUN4; r <= UM_RUN8; r++) if (is_run(t)) { *done |= s_ach.first[r].game != 0; *full |= s_ach.full[r].game != 0; }
-    if (!is_run(t) && t > UM_NONE && t < UM_SET_COUNT) { *done = s_ach.first[t].game != 0; *full = s_ach.full[t].game != 0; }
+    if (t > UM_NONE && t < UM_SET_COUNT) { *done = s_ach.first[t].game != 0; *full = s_ach.full[t].game != 0; }
 }
 
 /* The marks, drawn: Ark12 has neither a check nor a star. */
@@ -1607,27 +1606,13 @@ static void draw_guide(void)
         for (int j = 0; j < g->n; j++)
             tiledraw_tile(&tilefaces_M, g->k[j], p->x + tx[j], y + G_NAME_H + 8 + ty[j], TILEDRAW_EDGE_M);
         if (!done) continue;
-        /* under the tiles: the games it was first cleared and went full
-         * in; for the runs card, each run length, lit once cleared and
-         * filled once full */
+        /* under the tiles: the games it was first cleared and went full in */
         const int wy = y + G_NAME_H + 8 + rows * G_LINE;
-        if (is_run(t)) {
-            const int bw = 44, bh = GFX_GLYPH_H(SMALL) + 4;
-            for (int r = UM_RUN4; r <= UM_RUN8; r++) {
-                const int bx = p->x + (r - UM_RUN4) * (bw + 8);
-                const bool on = s_ach.first[r].game != 0, fu = s_ach.full[r].game != 0;
-                box(bx, wy, bw, bh, on ? C_GREEN : C_LINE, fu ? C_GREEN : C_RAISED);
-                char d[4];
-                snprintf(d, sizeof d, "%d", r - UM_RUN4 + 4);
-                gfx_draw_text(bx + (bw - gfx_text_w(d, SMALL)) / 2, wy + 2, d, SMALL, bw, fu ? C_SURFACE : on ? C_GREEN : C_MUTED);
-            }
-        } else {
-            char when[128];
-            size_t at = 0;
-            put(when, sizeof when, &at, _("first in game %d"), (int)s_ach.first[t].game);
-            if (full) { put(when, sizeof when, &at, " · "); put(when, sizeof when, &at, _("full in game %d"), (int)s_ach.full[t].game); }
-            gfx_draw_text(p->x, wy, when, SMALL, cw, C_GREEN);
-        }
+        char when[128];
+        size_t at = 0;
+        put(when, sizeof when, &at, _("first in game %d"), (int)s_ach.first[t].game);
+        if (full) { put(when, sizeof when, &at, " · "); put(when, sizeof when, &at, _("full in game %d"), (int)s_ach.full[t].game); }
+        gfx_draw_text(p->x, wy, when, SMALL, cw, C_GREEN);
     }
 
     /* the title over the top of the window, the footer over the bottom */

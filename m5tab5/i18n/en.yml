@@ -51,12 +51,16 @@ en:
     "4 Characters": ~
     # ui.c
     "4 Dots": ~
+    # guide.c
+    "4 in a row in one suit. The shortest run; three is a chow.": ~
     # ui.c
     "5 Bamboo": ~
     # ui.c
     "5 Characters": ~
     # ui.c
     "5 Dots": ~
+    # guide.c
+    "5 in a row in one suit.": ~
     # guide.c
     "5-6-7-8-9 in one suit. A run of 5 with a small bonus.": ~
     # ui.c
@@ -67,18 +71,24 @@ en:
     "6 Characters": ~
     # ui.c
     "6 Dots": ~
+    # guide.c
+    "6 in a row in one suit.": ~
     # ui.c
     "7 Bamboo": ~
     # ui.c
     "7 Characters": ~
     # ui.c
     "7 Dots": ~
+    # guide.c
+    "7 in a row in one suit.": ~
     # ui.c
     "8 Bamboo": ~
     # ui.c
     "8 Characters": ~
     # ui.c
     "8 Dots": ~
+    # guide.c
+    "8 in a row in one suit. Nine is a full straight.": ~
     # ui.c
     "9 Bamboo": ~
     # ui.c
@@ -287,8 +297,6 @@ en:
     "Loaded a finished game to watch.": ~
     # ui.c
     "Loaded deal · Firsts only": ~
-    # guide.c
-    "Longer runs in one suit score more. Run of 4: +6 · 5: +9 · 6: +13 · 7: +18 · 8: +24.": ~
     # ui.c
     "Looking for a code…": ~
     # ui.c
@@ -382,7 +390,15 @@ en:
     # guide.c
     "Royal flush": ~
     # guide.c
+    "Run of 4": ~
+    # guide.c
     "Run of 5": ~
+    # guide.c
+    "Run of 6": ~
+    # guide.c
+    "Run of 7": ~
+    # guide.c
+    "Run of 8": ~
     # ui.c
     "SECRET · GAME %d": ~
     # ui.c

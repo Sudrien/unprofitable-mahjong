@@ -173,6 +173,7 @@ dialog.share .buttons { display: flex; gap: 8px; justify-content: flex-end; marg
 .notice { border-left: 3px solid var(--accent); background: var(--raised); padding: 12px 14px; border-radius: 0 8px 8px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .notice.warn { border-left-color: var(--warn); }
 .notice p { margin: 0; min-width: 0; }
+.notice .tile.inline { display: inline-block; width: 1.1em; padding: 1px; margin: 0 .25em 0 0; vertical-align: -.3em; box-shadow: 0 1px 0 var(--edge); }
 .notice .big { font-family: var(--f-display); font-size: 1.25rem; }
 
 .guide summary { cursor: pointer; font-family: var(--f-display); font-size: 1.15rem; font-weight: 700; }
@@ -201,10 +202,6 @@ dialog.share .buttons { display: flex; gap: 8px; justify-content: flex-end; marg
 .g-when { font-size: .75rem; color: var(--t-green); font-weight: 600; }
 .g-firsts { margin: 0; font-size: .85rem; color: var(--muted); }
 .g-firsts b { color: var(--ink); }
-.g-runs { display: flex; gap: 4px; font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.g-runs span { min-width: 22px; padding: 2px 5px; text-align: center; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
-.g-runs span.on { border-color: var(--t-green); color: var(--t-green); }
-.g-runs span.full { background: var(--t-green); color: var(--raised); }
 .g-chip { height: 29px; padding: 0 8px; display: grid; place-items: center; border: 1.5px dashed var(--warn); color: var(--warn); border-radius: 4px; font-weight: 700; font-size: .8rem; }
 .rules { color: var(--muted); font-size: .85rem; line-height: 1.55; max-width: 68ch; }
 .rules summary { cursor: pointer; color: var(--ink); font-weight: 600; }
@@ -1944,8 +1941,10 @@ const minis = ks => ks.map(k => `<span class="tile mini">${face(k)}</span>`).joi
 /* ---------- goals: up to three sets to aim for ---------- */
 // Chosen from their cards in Sets and scores, kept in this browser, shown
 // pinned above the table with how far each one's First and Full have
-// come, and each met -- with a banner, and then dropped -- the next time
-// its set is cleared. A run card's goal is any run.
+// come. A goal stays until its set is Full: a clear of it says so with a
+// banner, once a game, and the Full that ends it, at a game's end, is
+// marked Goal met and drops it. Each run length is its own card and goal;
+// a goal of 'run', any run, saved before they were split, still works.
 const GOAL_KEY = 'unprofitable-mahjong-goal', MAX_GOALS = 3;
 let goals = [];
 try {
@@ -1983,15 +1982,28 @@ function renderGoal() {
   el.hidden = false;
   el.querySelectorAll('[data-unset]').forEach(b => b.onclick = () => toggleGoal(goals[+b.dataset.unset]));
 }
-// A clear meets every goal it matches: each dropped, one banner for them.
+// A clear of a goal's set counts toward its Full: one banner a game for
+// the goals it matches, with how far the Full has come. The goal stays;
+// dropGoals ends it when the Full is earned.
 function meetGoals(t, kinds, v, award) {
-  if (replaying || !goals.some(g => goalMatches(g, t))) return;
-  goals = goals.filter(g => !goalMatches(g, t));
-  saveGoals();
-  const met = { kind: 'goal', kicker: L('Goal met', '目標達成', '目标达成') + ' · ' + gameNo(thisGame()) };
+  if (replaying || S.loaded) return;
+  const hit = goals.filter(g => goalMatches(g, t) && !(S.goalHit || []).includes(g));
+  if (!hit.length) return;
+  S.goalHit = (S.goalHit || []).concat(hit);
+  const now = thisGame(), keys = hit[0] === 'run' ? RUNS.map(n => 'run of ' + n) : [hit[0]];
+  const deals = Math.min(FULL_OF, Math.max(0, ...keys.map(k => dealsIn((played.get(k) || []).filter(x => x.g > now - FULL_IN && (isDone(x) || x.g === now))))));
+  const met = { kind: 'goal', kicker: L(`Goal · Full ${deals} of ${FULL_OF}`, `目標 · フル ${FULL_OF}局中${deals}局`, `目标 · 全满 ${FULL_OF}局中${deals}局`) + ' · ' + gameNo(now) };
   if (LIMIT.has(t)) celebrate(t, kinds, v, met);
   else setTimeout(() => banner(t, kinds, met), award ? 2800 : 0);
-  if (typeof buildGuide === 'function') buildGuide();
+  renderGoal();
+}
+// A Full earned ends every goal it answers. Returns whether any ended.
+function dropGoals(t) {
+  if (!goals.some(g => goalMatches(g, t))) return false;
+  goals = goals.filter(g => !goalMatches(g, t));
+  saveGoals();
+  renderGoal();
+  return true;
 }
 
 function render() {
@@ -2097,11 +2109,12 @@ function render() {
     const group = k => k < 31 ? [27, 28, 29, 30] : [31, 32, 33];
     for (let k = 27; k < 34; k++) if (rem[k] === 1 && !group(k).every(g => rem[g] > 0)) lone.push(k);
     if (lone.length) {
-      const fix = undo.length;
+      // Each lone honor is named with its tile beside the name.
+      const fix = undo.length, thumb = k => `<span class="tile mini inline" aria-hidden="true">${face(k)}</span>`;
       n = `<div class="notice warn"><p>${L(
-        `A lone ${lone.map(k => HON_NAMES[k - 27]).join(' and a lone ')} can never be cleared now.` + (fix ? ' Undo to fix it.' : ''),
-        `${lone.map(k => JA_HON[k - 27]).join('と')}が1枚だけ残り、もう消せません。` + (fix ? '元に戻して直そう。' : ''),
-        `${lone.map(k => ZH_HON[k - 27]).join('和')}只剩一张，已经无法清除。` + (fix ? '撤销来补救。' : ''))}</p>${fix ? undoBtn : ''}</div>`;
+        `A lone ${lone.map(k => thumb(k) + HON_NAMES[k - 27]).join(' and a lone ')} can never be cleared now.` + (fix ? ' Undo to fix it.' : ''),
+        `${lone.map(k => thumb(k) + JA_HON[k - 27]).join('と')}が1枚だけ残り、もう消せません。` + (fix ? '元に戻して直そう。' : ''),
+        `${lone.map(k => thumb(k) + ZH_HON[k - 27]).join('和')}只剩一张，已经无法清除。` + (fix ? '撤销来补救。' : ''))}</p>${fix ? undoBtn : ''}</div>`;
     }
   }
   $('notice').innerHTML = n;
@@ -2213,18 +2226,18 @@ function giveFull(t) {
 function endAwards() {
   if (S.loaded) return 0;
   const g = thisGame();
-  let last = null, n = 0, fell = false;
+  let last = null, n = 0, fell = false, met = false;
   for (const [t, gs] of played) {
     if (!gs.some(x => x.g === g && x.d === false)) continue;
     gs.forEach(x => { if (x.g === g) delete x.d; });
-    if (!fulls.has(t) && dealsIn(gs.filter(isDone)) >= FULL_OF) { fell = giveFull(t) || fell; last = t; n++; }
+    if (!fulls.has(t) && dealsIn(gs.filter(isDone)) >= FULL_OF) { fell = giveFull(t) || fell; met = dropGoals(t) || met; last = t; n++; }
   }
   writeMap(PLAYED_KEY, played);
   if (!n) return 0;
   const e = S.log.filter(x => x.t === last || (x.t === 'triple chow' && last === 'mixed triple chow')).pop();
   const kinds = e ? e.k : [];
   if (typeof banner === 'function' && typeof $ === 'function') banner(last, kinds, { kind: 'full',
-    kicker: (n > 1 ? L(`Full · ${n} sets`, `フル · ${n}役`, `全满 · ${n}种`) : L(`Full · ${FULL_OF} of ${FULL_IN} games`, `フル · ${FULL_IN}局中${FULL_OF}局`, `全满 · ${FULL_IN}局中${FULL_OF}局`)) + ' · ' + gameNo(g) });
+    kicker: (met ? L('Goal met', '目標達成', '目标达成') + ' · ' : '') + (n > 1 ? L(`Full · ${n} sets`, `フル · ${n}役`, `全满 · ${n}种`) : L(`Full · ${FULL_OF} of ${FULL_IN} games`, `フル · ${FULL_IN}局中${FULL_OF}局`, `全满 · ${FULL_IN}局中${FULL_OF}局`)) + ' · ' + gameNo(g) });
   if (fell) celebrate(last, kinds, FIRSTS.length,
     { kicker: L(`Every set full · ${gameNo(g)}`, `すべての役がフル · ${gameNo(g)}`, `所有组合全满 · ${gameNo(g)}`), name: CAPITAL_NAME });
   buildGuide();
@@ -2489,7 +2502,11 @@ const GUIDE = [
     [['Royal flush', 'ロイヤルフラッシュ', '皇家同花顺'], [[13, 14, 15, 16, 17]], null, ['5-6-7-8-9 in one suit. A run of 5 with a small bonus.', '同じ種類の5-6-7-8-9。5連順に少しボーナス。', '同花色五六七八九。五连顺再加一点奖励。']]
   ]],
   [['Bigger sets', '大きな組', '大组合'], [
-    [['Run of 5', '5連順', '五连顺'], [[10, 11, 12, 13, 14]], null, ['Longer runs in one suit score more. Run of 4: +6 · 5: +9 · 6: +13 · 7: +18 · 8: +24.', '同じ種類で長く続くほど高得点。4連：+6 · 5：+9 · 6：+13 · 7：+18 · 8：+24。', '同花色连得越长分越高。4连：+6 · 5：+9 · 6：+13 · 7：+18 · 8：+24。']],
+    [['Run of 4', '4連順', '四连顺'], [[2, 3, 4, 5]], null, ['4 in a row in one suit. The shortest run; three is a chow.', '同じ種類で4枚の連続。いちばん短い連順。3枚なら順子。', '同花色4张连续。最短的连顺，三张是顺子。']],
+    [['Run of 5', '5連順', '五连顺'], [[10, 11, 12, 13, 14]], null, ['5 in a row in one suit.', '同じ種類で5枚の連続。', '同花色5张连续。']],
+    [['Run of 6', '6連順', '六连顺'], [[19, 20, 21, 22, 23, 24]], null, ['6 in a row in one suit.', '同じ種類で6枚の連続。', '同花色6张连续。']],
+    [['Run of 7', '7連順', '七连顺'], [[1, 2, 3, 4, 5, 6, 7]], null, ['7 in a row in one suit.', '同じ種類で7枚の連続。', '同花色7张连续。']],
+    [['Run of 8', '8連順', '八连顺'], [[10, 11, 12, 13, 14, 15, 16, 17]], null, ['8 in a row in one suit. Nine is a full straight.', '同じ種類で8枚の連続。9枚なら一気通貫。', '同花色8张连续。九张是一条龙。']],
     [['Full straight', '一気通貫', '清龙'], [[18, 19, 20, 21, 22, 23, 24, 25, 26]], null, ['1 to 9 in one suit.', '同じ種類で1から9まで。', '同花色一到九。']],
     [['Mixed double chow', '二色同順', '喜相逢'], [[3, 4, 5], [12, 13, 14]], null, ['The same three-in-a-row in two different suits.', '同じ順子を2種類の牌で。', '两种花色的相同顺子。']],
     [['Pure double chow', '一盃口', '一般高'], [[21, 22, 23], [21, 22, 23]], null, ['The same three-in-a-row twice in one suit.', '同じ種類で同じ順子を2組。', '同花色两组相同顺子。']],
@@ -2524,26 +2541,21 @@ const GUIDE = [
 ];
 function buildGuide() {
   const item = ([name, groups, ptsText, note]) => {
-    const kinds = groups.flat(), t = classify(kinds), run = t.startsWith('run of ');
-    const done = run ? RUNS.some(n => firsts.has('run of ' + n)) : firsts.has(t);
-    const full = run ? RUNS.some(n => fulls.has('run of ' + n)) : fulls.has(t);
-    const runs = run ? `<div class="g-runs" aria-label="${pick('Run lengths cleared', '消した連順の長さ', '已消除的连顺长度')}">${RUNS.map(n => {
-      const g = firsts.get('run of ' + n), f = fulls.get('run of ' + n);
-      const tip = [g && L(`first in ${recWhere(g)}`, `${recWhere(g)}で初めて`, `首次于${recWhere(g)}`), f && L(`full in ${recWhere(f)}`, `${recWhere(f)}でフル`, `${recWhere(f)}全满`)].filter(Boolean).join('; ');
-      return `<span class="${f ? 'on full' : g ? 'on' : ''}"${tip ? ` title="${tip.replace(/<[^>]*>/g, '')}"` : ''}>${n}</span>`; }).join('')}</div>` : '';
+    const kinds = groups.flat(), t = classify(kinds);
+    const done = firsts.has(t), full = fulls.has(t);
     const fr = firsts.get(t), fu = fulls.get(t);
-    const when = !run && done ? `<small class="g-when">${L(`first in ${recWhere(fr)}`, `${recWhere(fr)}で初めて`, `首次于${recWhere(fr)}`)}${
+    const when = done ? `<small class="g-when">${L(`first in ${recWhere(fr)}`, `${recWhere(fr)}で初めて`, `首次于${recWhere(fr)}`)}${
       full ? '<br>' + L(`full in ${recWhere(fu)}`, `${recWhere(fu)}でフル`, `${recWhere(fu)}全满`) : ''}</small>` : '';
     const p = ptsText || '+' + setValue(t, kinds);
     const tiles = groups.map(g => g.map(k => `<span class="tile mini" aria-hidden="true">${face(k)}</span>`).join('')).join('<span class="gap"></span>');
     const play = LIMIT.has(t) ? ` data-preview="${kinds.join(',')}" tabindex="0" role="button" title="${pick('Play the animation', '演出を見る', '播放动画')}"` : '';
     const label = kinds.map(k => kindNameIn(k, lang)).join(lang === 'en' ? ', ' : '、');
-    const gk = run ? 'run' : t, on = goals.includes(gk), full3 = !on && goals.length >= MAX_GOALS;
-    // nothing left to aim for once the set is Full (every run length, for the runs): no button
-    const allDone = run ? RUNS.every(n => fulls.has('run of ' + n)) : fulls.has(t);
+    const gk = t, on = goals.includes(gk), full3 = !on && goals.length >= MAX_GOALS;
+    // nothing left to aim for once the set is Full: no button
+    const allDone = fulls.has(t);
     const goalBtn = `<button type="button" class="g-goal" data-goal="${gk}" aria-pressed="${on}"${full3 ? ' disabled' : ''}>${on ? L('Goal ◎', '目標 ◎', '目标 ◎')
       : full3 ? L(`${MAX_GOALS} goals set`, `目標は${MAX_GOALS}つまで`, `最多${MAX_GOALS}个目标`) : L('Make this a goal', 'これを目標に', '设为目标')}</button>`;
-    return `<div class="g-item${play ? ' g-play' : ''}${full ? ' g-full' : done ? ' g-done' : ''}"${play}><div class="g-head"><b>${LA(name)}</b><span class="g-pts">${p}</span></div><div class="g-tiles" role="img" aria-label="${label}">${tiles}</div>${runs}<p class="g-note">${LA(note)}</p>${when}${allDone && !on ? '' : goalBtn}</div>`;
+    return `<div class="g-item${play ? ' g-play' : ''}${full ? ' g-full' : done ? ' g-done' : ''}"${play}><div class="g-head"><b>${LA(name)}</b><span class="g-pts">${p}</span></div><div class="g-tiles" role="img" aria-label="${label}">${tiles}</div><p class="g-note">${LA(note)}</p>${when}${allDone && !on ? '' : goalBtn}</div>`;
   };
   const card = (name, ptsTxt, neg, chip, note) => `<div class="g-item"><div class="g-head"><b>${name}</b><span class="g-pts${neg ? ' neg' : ''}">${ptsTxt}</span></div><div class="g-tiles">${chip}</div><p class="g-note">${note}</p></div>`;
   const start = pts(-LEFT_COST * TOTAL);
