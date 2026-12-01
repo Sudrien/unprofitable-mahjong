@@ -47,7 +47,7 @@ function makeAch() {
   return new Function(`
     const localStorage = (() => { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; })();
     const L = en => en, pick = en => en, celebs = [];
-    function render() {} function buildGuide() {} function celebrate(t, kinds, v, award) { celebs.push(award); }
+    function render() {} function buildGuide() {} function dropGoals() { return false; } function celebrate(t, kinds, v, award) { celebs.push(award); }
     const queueMicrotask = f => f();
     ${core}
     ${js.slice(g0, g1)}
