@@ -393,13 +393,15 @@ static int discard_kind(void)
 
 /* Chosen from a set's card in the Sets list, kept with the settings,
  * shown beside the buttons with how far each one's First and Full have
- * come, and each met -- a banner, then dropped -- the next time its set
- * is cleared. Each run length is its own card and goal; a goal of
+ * come. A goal stays until its set is Full: a clear of it says so with a
+ * banner, once a game, with how far the Full has come, and the Full that
+ * ends it, at a game's end, is marked Goal met and drops it. Each run length is its own card and goal; a goal of
  * SAVE_GOAL_RUN, any run, saved before they were split, still works. */
 #define GOAL_N      (3)
 #define GOALS_LAND_W (380)      /* the panel's width in landscape, which the buttons make room for */
 static struct { int x, y, w, h; } s_goal_box;
-static struct { int64_t at; um_set_t t; uint8_t n, k[UM_MAX_SEL]; uint32_t game; } s_goalmet;   /* a "Goal met" banner to come */
+static struct { int64_t at; um_set_t t; uint8_t n, k[UM_MAX_SEL], deals; uint32_t game; } s_goalmet;   /* a goal's banner to come */
+static struct { uint32_t game; uint8_t g[GOAL_N]; } s_goalhit;   /* the goals a clear has already told this game (S.goalHit) */
 
 static bool is_run(um_set_t t) { return t >= UM_RUN4 && t <= UM_RUN8; }
 static uint8_t goal_key(um_set_t t) { return (uint8_t)t; }
@@ -1736,7 +1738,16 @@ static void after_move(bool was_done)
          * last of them in the banner, the Capital celebrated */
         um_set_t lastfull = UM_NONE;
         bool capital = false;
+        uint32_t was_full[UM_SET_COUNT];
+        for (int t = 0; t < UM_SET_COUNT; t++) was_full[t] = s_ach.full[t].game;
         const int nfull = um_ach_end(&s_ach, &s_g, &lastfull, &capital);
+        /* a Full earned ends every goal it answers (dropGoals) */
+        bool goal_met = false;
+        for (int t = UM_NONE + 1; t < UM_SET_COUNT && nfull; t++) {
+            if (was_full[t] || !s_ach.full[t].game) continue;
+            for (int i = 0; i < GOAL_N; i++) if (goal_matches(s_prefs.goals[i], (um_set_t)t)) { goal_toggle(s_prefs.goals[i]); goal_met = true; i = -1; }
+        }
+        if (goal_met) ESP_LOGI(TAG, "game %u: goal met", (unsigned)s_g.game_no);
         if (nfull) {
             ESP_LOGI(TAG, "game %u: %d full%s", (unsigned)s_g.game_no, nfull, capital ? "; The Capital is Gone" : "");
             save_ach(&s_ach);
@@ -1752,8 +1763,11 @@ static void after_move(bool was_done)
             s_ban.full = true;
             s_ban.n = fe ? fe->n : 0;
             if (fe) memcpy(s_ban.k, fe->k, fe->n);
-            if (nfull > 1) snprintf(s_ban.kick, sizeof s_ban.kick, _("FULL · %d SETS · GAME %d"), nfull, (int)s_g.game_no);
-            else snprintf(s_ban.kick, sizeof s_ban.kick, _("FULL · 3 OF 5 GAMES · GAME %d"), (int)s_g.game_no);
+            char fk[sizeof s_ban.kick];
+            if (nfull > 1) snprintf(fk, sizeof fk, _("FULL · %d SETS · GAME %d"), nfull, (int)s_g.game_no);
+            else snprintf(fk, sizeof fk, _("FULL · 3 OF 5 GAMES · GAME %d"), (int)s_g.game_no);
+            if (goal_met) snprintf(s_ban.kick, sizeof s_ban.kick, _("GOAL MET · %s"), fk);
+            else snprintf(s_ban.kick, sizeof s_ban.kick, "%s", fk);
             s_ban.until = esp_timer_get_time() + BANNER_US;
             if (capital && fe) {
                 static char ckick[96];
@@ -1901,17 +1915,33 @@ static void press(int b)
             snprintf(kick, sizeof kick, _("EVERY SET · GAME %d"), gn);
             celebrate(t, k, n, UM_ACH_SETS, kick, FLOOD_NAME);
         }
-        /* goals met: each dropped, and one "Goal met" banner, after what
-         * the clear itself earned (meetGoals) */
-        bool met = false;
-        for (int i = 0; i < GOAL_N; i++) if (goal_matches(s_prefs.goals[i], t)) { goal_toggle(s_prefs.goals[i]); met = true; i = -1; }
-        if (met) {
-            ESP_LOGI(TAG, "game %u: goal met, %s", gno, um_set_key(t));
-            s_goalmet.t = t;
-            s_goalmet.n = (uint8_t)n;
-            memcpy(s_goalmet.k, k, (size_t)n);
-            s_goalmet.game = s_g.game_no;
-            s_goalmet.at = esp_timer_get_time() + (aw != UM_AWARD_NONE ? BANNER_US + 300000 : 0);
+        /* a clear of a goal's set counts toward its Full: one banner a
+         * game for the goals it matches, after what the clear itself
+         * earned. The goal stays; the Full at the game's end drops it
+         * (meetGoals). A loaded deal never counts toward a Full. */
+        if (!(s_g.had & UM_HAD_LOADED)) {
+            if (s_goalhit.game != s_g.game_no) { memset(&s_goalhit, 0, sizeof s_goalhit); s_goalhit.game = s_g.game_no; }
+            uint8_t first = 0;
+            for (int i = 0; i < GOAL_N; i++) {
+                const uint8_t g = s_prefs.goals[i];
+                bool told = false;
+                for (int j = 0; j < GOAL_N; j++) if (s_goalhit.g[j] == g) told = true;
+                if (!goal_matches(g, t) || told) continue;
+                for (int j = 0; j < GOAL_N; j++) if (!s_goalhit.g[j]) { s_goalhit.g[j] = g; break; }
+                if (!first) first = g;
+            }
+            if (first) {
+                int deals = 0;
+                if (first == SAVE_GOAL_RUN) { for (int r = UM_RUN4; r <= UM_RUN8; r++) { const int d = um_ach_full_deals(&s_ach, (um_set_t)r, s_g.game_no); if (d > deals) deals = d; } }
+                else deals = um_ach_full_deals(&s_ach, (um_set_t)first, s_g.game_no);
+                ESP_LOGI(TAG, "game %u: goal %s, full %d of %d", gno, um_set_key(t), deals, UM_ACH_FULL_OF);
+                s_goalmet.t = t;
+                s_goalmet.n = (uint8_t)n;
+                memcpy(s_goalmet.k, k, (size_t)n);
+                s_goalmet.deals = (uint8_t)deals;
+                s_goalmet.game = s_g.game_no;
+                s_goalmet.at = esp_timer_get_time() + (aw != UM_AWARD_NONE ? BANNER_US + 300000 : 0);
+            }
         }
         break;
     }
@@ -2486,14 +2516,14 @@ void ui_run(void)
         const bool hint_on = now < s_hint_until, armed_on = now < s_armed_until, ban_on = now < s_ban.until;
         if (hint_on != (hint_seen != 0) || armed_on != (armed_seen != 0) || ban_on != (ban_seen != 0)) dirty = true;
         hint_seen = hint_on; armed_seen = armed_on; ban_seen = ban_on;
-        /* a "Goal met" banner, when its turn comes */
+        /* a goal's banner, when its turn comes */
         if (s_goalmet.at && esp_timer_get_time() >= s_goalmet.at && !s_scan && !s_share) {
             s_ban.t = s_goalmet.t;
             s_ban.name = NULL;
             s_ban.full = true;
             s_ban.n = s_goalmet.n;
             memcpy(s_ban.k, s_goalmet.k, s_goalmet.n);
-            snprintf(s_ban.kick, sizeof s_ban.kick, _("GOAL MET · GAME %d"), (int)s_goalmet.game);
+            snprintf(s_ban.kick, sizeof s_ban.kick, _("GOAL · FULL %d OF 3 · GAME %d"), (int)s_goalmet.deals, (int)s_goalmet.game);
             s_ban.until = esp_timer_get_time() + BANNER_US;
             s_goalmet.at = 0;
             dirty = true;

@@ -246,7 +246,9 @@ ja:
     # guide.c
     "Full straight": "一気通貫"
     # ui.c
-    "GOAL MET · GAME %d": "目標達成 · 第%d局"
+    "GOAL MET · %s": "目標達成 · %s"
+    # ui.c
+    "GOAL · FULL %d OF 3 · GAME %d": "目標 · フル 3局中%d局 · 第%d局"
     # ui.c
     "Game over: %d points, %s penalty.": "ゲーム終了：%d点、ペナルティ%s"
     # ui.c

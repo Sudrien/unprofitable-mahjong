@@ -246,7 +246,9 @@ zh-CN:
     # guide.c
     "Full straight": "清龙"
     # ui.c
-    "GOAL MET · GAME %d": "目标达成 · 第%d局"
+    "GOAL MET · %s": "目标达成 · %s"
+    # ui.c
+    "GOAL · FULL %d OF 3 · GAME %d": "目标 · 全满 3局中%d局 · 第%d局"
     # ui.c
     "Game over: %d points, %s penalty.": "游戏结束：%d分，罚分%s"
     # ui.c

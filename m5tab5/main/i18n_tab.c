@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include "i18n.h"
 
-const unsigned i18n_count = 292;
+const unsigned i18n_count = 293;
 const char *const i18n_keys[] = {
     " Undo to fix it.",
     " and a lone ",
@@ -130,7 +130,8 @@ const char *const i18n_keys[] = {
     "Full Flush",
     "Full house",
     "Full straight",
-    "GOAL MET · GAME %d",
+    "GOAL MET · %s",
+    "GOAL · FULL %d OF 3 · GAME %d",
     "Game over: %d points, %s penalty.",
     "Goal",
     "Green dragon",
@@ -600,6 +601,7 @@ const char *const i18n_vals[] = {
     NULL,
     NULL,
     NULL,
+    NULL,
     /* zh-CN */
     "撤销来补救。",
     "和",
@@ -720,7 +722,8 @@ const char *const i18n_vals[] = {
     "清一色",
     "葫芦",
     "清龙",
-    "目标达成 · 第%d局",
+    "目标达成 · %s",
+    "目标 · 全满 3局中%d局 · 第%d局",
     "游戏结束：%d分，罚分%s",
     "目标",
     "发财",
@@ -1013,7 +1016,8 @@ const char *const i18n_vals[] = {
     "清一色",
     "フルハウス",
     "一気通貫",
-    "目標達成 · 第%d局",
+    "目標達成 · %s",
+    "目標 · フル 3局中%d局 · 第%d局",
     "ゲーム終了：%d点、ペナルティ%s",
     "目標",
     "發",

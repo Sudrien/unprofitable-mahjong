@@ -246,7 +246,9 @@ en:
     # guide.c
     "Full straight": ~
     # ui.c
-    "GOAL MET · GAME %d": ~
+    "GOAL MET · %s": ~
+    # ui.c
+    "GOAL · FULL %d OF 3 · GAME %d": ~
     # ui.c
     "Game over: %d points, %s penalty.": ~
     # ui.c

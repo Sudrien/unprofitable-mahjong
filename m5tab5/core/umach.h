@@ -118,6 +118,11 @@ um_award_t um_ach_clear(um_ach_t *a, um_game_t *g, um_set_t t, bool *flood, bool
  * Idempotent: a second call for the same game earns nothing. */
 int um_ach_end(um_ach_t *a, um_game_t *g, um_set_t *last, bool *capital);
 
+/* How far set t's Full has come in game gn: the different deals among
+ * the games of the window it was cleared in that are completed, or are
+ * gn itself, at most UM_ACH_FULL_OF (meetGoals). */
+int um_ach_full_deals(const um_ach_t *a, um_set_t t, uint32_t gn);
+
 /* At the end of g, finished or stuck (highAward): true if its points
  * newly earn High score. */
 bool um_ach_high(um_ach_t *a, um_game_t *g);

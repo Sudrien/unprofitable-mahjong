@@ -108,6 +108,19 @@ um_award_t um_ach_clear(um_ach_t *a, um_game_t *g, um_set_t t, bool *flood, bool
     return UM_AWARD_NONE;
 }
 
+/* meetGoals' count toward the Full */
+int um_ach_full_deals(const um_ach_t *a, um_set_t t, uint32_t gn)
+{
+    if (t <= UM_NONE || t >= UM_SET_COUNT) return 0;
+    uint8_t mask = 0;
+    for (int i = 0; i < UM_ACH_WINDOW; i++) {
+        const uint32_t pg = a->played[t][i];
+        if (pg && pg + UM_ACH_WINDOW > gn && pg <= gn && ((a->played_done[t] >> i & 1) || pg == gn)) mask |= (uint8_t)(1u << i);
+    }
+    const int d = deals_in(a, t, mask);
+    return d < UM_ACH_FULL_OF ? d : UM_ACH_FULL_OF;
+}
+
 /* endAwards */
 int um_ach_end(um_ach_t *a, um_game_t *g, um_set_t *last, bool *capital)
 {
