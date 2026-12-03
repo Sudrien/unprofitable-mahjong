@@ -31,6 +31,7 @@
 #include "i18n.h"
 #include "qrscan.h"
 #include "save.h"
+#include "feckless_launcher.h"   /* 0003: the settings' way back */
 #include "guide.h"
 #include "qrcodegen.h"
 #include "qricon.h"
@@ -933,12 +934,12 @@ static void draw_buttons(void)
  * only closes it. New deal asks for a second tap, as it did as a button.
  * In landscape the choices sit in two columns, since 720 px does not
  * hold them stacked at 36 px text. */
-enum { G_ROT, G_THEME, G_LANG, G_AUTO, G_DSET, G_NEW, G_SHARE, G_SCAN, G_DONE };
+enum { G_ROT, G_THEME, G_LANG, G_AUTO, G_DSET, G_NEW, G_SHARE, G_SCAN, G_DONE, G_EXIT };
 #define G_SECTIONS (5)
 #define CHIP_H     (72)
 /* New deal, Share, Scan a code; 4 orientations, 2 themes, the languages,
  * Auto-sort's and Discard sets' 2 each; Done: 17 with three languages */
-#define CHIP_MAX   (3 + 4 + 2 + I18N_LANG_COUNT + 2 + 2 + 1)
+#define CHIP_MAX   (3 + 4 + 2 + I18N_LANG_COUNT + 2 + 2 + 1 + 1)   /* 0003: + Exit to launcher */
 typedef struct { int x, y, w, group, value; const char *label; } chip_t;
 static bool s_menu;
 static chip_t s_chip[CHIP_MAX];
@@ -1047,6 +1048,13 @@ static void layout_menu(void)
     /* Done, closing the settings */
     chip_t *d = add_chip(G_DONE, 0, _("Done"), 200);
     d->x = pw - M_PAD - d->w; d->y = y;
+    /* 0003: and, where a launcher is above, the way back to it, left of
+     * Done -- on a row of its own when the two do not fit */
+    if (feckless_launcher_present()) {
+        chip_t *ex = add_chip(G_EXIT, 0, _("Exit to launcher"), 200);
+        ex->x = d->x - M_GAP - ex->w; ex->y = y;
+        if (ex->x < M_PAD) { ex->x = pw - M_PAD - ex->w; d->y = y += CHIP_H + M_GAP; }
+    }
     y += CHIP_H + 40;
 
     /* the licences: module, checkout and licence in columns, each as wide
@@ -2429,6 +2437,14 @@ static void menu_tap(int x, int y)
         case G_NEW:
             if (esp_timer_get_time() < s_armed_until) { s_armed_until = 0; s_menu = false; new_deal(); }
             else s_armed_until = esp_timer_get_time() + ARM_US;
+            return;
+        case G_EXIT:
+            /* 0003: the game and the settings kept, then back to the
+             * launcher; the game ends here */
+            save_game(&s_g);
+            save_prefs(&s_prefs);
+            ESP_LOGI(TAG, "exit to the launcher");
+            feckless_launcher_exit();
             return;
         default:
             s_menu = false;

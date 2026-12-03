@@ -154,6 +154,15 @@ and a patch that changes either side runs it.
   two shorter rows in portrait (Add 6 and Hint, Discard and Sort); met
   with a "Goal met" banner.
 
+- **Exit to launcher (Tab5, 0003):** in the settings, left of Done, only
+  where a launcher is above (feckless_launcher_present(), the box's answer
+  from the launcher's partition table, feckless-libs 9023). It saves the
+  game and the settings and calls feckless_launcher_exit(): under Avoidant
+  its menu comes back; from this firmware's .bin in a launcher's slot,
+  standalone.c reads the LAUNCHER wish and goes back. Every feckless pin
+  is v0.13.0. Not built (v0.13.0 not yet tagged); the host screen build
+  compiles.
+
 ## Not yet built
 
 - For reference: the brute forced maximum score is 804 & -4; bots

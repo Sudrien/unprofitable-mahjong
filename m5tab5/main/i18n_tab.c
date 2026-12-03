@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include "i18n.h"
 
-const unsigned i18n_count = 293;
+const unsigned i18n_count = 294;
 const char *const i18n_keys[] = {
     " Undo to fix it.",
     " and a lone ",
@@ -103,6 +103,7 @@ const char *const i18n_keys[] = {
     "EVERY SET · GAME %d",
     "East wind",
     "Every tile cleared. Try the next deal without shortcuts.",
+    "Exit to launcher",
     "FIRST LIMIT HAND · GAME %d",
     "FIRST TIME · GAME %d",
     "FULL · %d SETS · GAME %d",
@@ -602,6 +603,7 @@ const char *const i18n_vals[] = {
     NULL,
     NULL,
     NULL,
+    NULL,
     /* zh-CN */
     "撤销来补救。",
     "和",
@@ -695,6 +697,7 @@ const char *const i18n_vals[] = {
     "所有组合 · 第%d局",
     "东风",
     "全部清除。下一局试试不走捷径。",
+    "返回启动器",
     "首次大满贯 · 第%d局",
     "首次达成 · 第%d局",
     "全满 · %d种 · 第%d局",
@@ -989,6 +992,7 @@ const char *const i18n_vals[] = {
     "すべての役 · 第%d局",
     "東",
     "全部消せました。次は近道なしで挑戦しよう。",
+    "ランチャーに戻る",
     "初めての役満 · 第%d局",
     "初めての役 · 第%d局",
     "フル · %d役 · 第%d局",

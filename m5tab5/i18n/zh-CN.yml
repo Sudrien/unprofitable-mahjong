@@ -192,6 +192,8 @@ zh-CN:
     # ui.c
     "Every tile cleared. Try the next deal without shortcuts.": "全部清除。下一局试试不走捷径。"
     # ui.c
+    "Exit to launcher": "返回启动器"
+    # ui.c
     "FIRST LIMIT HAND · GAME %d": "首次大满贯 · 第%d局"
     # ui.c
     "FIRST TIME · GAME %d": "首次达成 · 第%d局"

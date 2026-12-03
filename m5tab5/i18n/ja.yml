@@ -192,6 +192,8 @@ ja:
     # ui.c
     "Every tile cleared. Try the next deal without shortcuts.": "全部消せました。次は近道なしで挑戦しよう。"
     # ui.c
+    "Exit to launcher": "ランチャーに戻る"
+    # ui.c
     "FIRST LIMIT HAND · GAME %d": "初めての役満 · 第%d局"
     # ui.c
     "FIRST TIME · GAME %d": "初めての役 · 第%d局"

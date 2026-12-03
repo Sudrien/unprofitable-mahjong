@@ -66,7 +66,8 @@ idf_build_set_property(DEPENDENCIES_LOCK "${_m5}/dependencies.lock")
 project(unprofitable_mahjong)
 
 # Into the ELF, not the ABI: the game's own libraries.
-set(ELF_COMPONENTS umcore qrcodegen quirc)
+set(ELF_COMPONENTS umcore qrcodegen quirc
+    feckless_launcher)   # 0003: the settings' way back (feckless 9023)
 # u-unprofit-0001: for a box (feckless-libs' umode branch): the pure part of
 # libc, its maths and heap_caps linked into the ELF, and a check that it
 # imports none of it and nothing a box does not answer.

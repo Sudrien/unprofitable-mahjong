@@ -22,6 +22,7 @@ if(_um_elf)
                  umcore                      # the rules and replay codes, from ../core; linked into the ELF
                  qrcodegen                   # the replay link's QR code; linked into the ELF
                  quirc                       # reading one off the camera (qrscan.c); linked into the ELF
+                 feckless_launcher           # 0003: the settings' way back; linked into the ELF
     )
     return()
 endif()
@@ -31,6 +32,7 @@ idf_component_register(
     PRIV_REQUIRES feckless_abi feckless_abi_nvs feckless_abi_camera feckless_nvs_handler
                   feckless_umode feckless_box_calls            # u-unprofit-0001: the box
                   feckless_drivers feckless_graphics_handler   # u-unprofit-0001: the board first
+                  feckless_launcher                            # 0003: the way back, when the game asks
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

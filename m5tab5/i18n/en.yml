@@ -192,6 +192,8 @@ en:
     # ui.c
     "Every tile cleared. Try the next deal without shortcuts.": ~
     # ui.c
+    "Exit to launcher": ~
+    # ui.c
     "FIRST LIMIT HAND · GAME %d": ~
     # ui.c
     "FIRST TIME · GAME %d": ~
