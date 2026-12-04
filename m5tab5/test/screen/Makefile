@@ -17,7 +17,7 @@ CFLAGS ?= -std=c11 -g -O1 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE \
           -fsanitize=address,undefined -fno-omit-frame-pointer -DQUIRC_FLOAT_TYPE=float -DQUIRC_USE_TGMATH
 SRCS := screentest.c ../../main/ui.c ../../main/tiledraw.c ../../main/tilefaces.c ../../main/qricon.c ../../main/i18n.c ../../main/i18n_tab.c ../../main/guide.c ../../core/umcore.c ../../core/umreplay.c ../../core/umach.c ../../components/qrcodegen/qrcodegen.c \
         ../../main/qrscan.c $(wildcard ../../components/quirc/*.c) \
-        $(GFX)/test/shim.c $(GFX)/src/gfx.c $(GFX)/fonts/ark12/ark12.c \
+        $(GFX)/test/shim.c $(GFX)/src/gfx.c $(GFX)/src/fontfiles.c $(GFX)/fonts/ark12/ark12.c \
         $(GFX)/fonts/arabixel/arabixel_tab.c $(GFX)/fonts/arabixel/arabixel_shape.c
 
 screentest: $(SRCS) fake/*.h ../../main/*.h ../../core/umcore.h
