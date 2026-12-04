@@ -483,3 +483,15 @@ What is left of "What a box does not do for the game", above: the NVS
 namespace is the launcher's to name, `nvsh_migrate` is standalone.c's,
 and a boxed ELF runs only in a box. The camera and the two gfx calls
 are answered.
+
+### u-unprofit-0008 -- feckless-libs followed at main
+
+feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so
+a build pinned to it no longer resolves. The 16 feckless pins in
+`m5tab5/main/idf_component.yml` go from `version: "v0.13.x"` to
+`version: "main"`.
+
+**A manifest change: the next build re-resolves `dependencies.lock`.** It
+should move every feckless component from 7e35ac0 to main's head (v0.13.2,
+aac2260 at the time of writing); read the rest of its diff before
+committing it. *Not checked:* the re-resolve, a build.
