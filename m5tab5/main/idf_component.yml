@@ -2,8 +2,9 @@
 ## Unprofitable Mahjong for the M5Stack Tab5.
 ##
 ## The feckless libraries, from feckless-libs-for-m5tab5, every one at
-## the same tag. PINNED TO TAGS: a moving branch would change
-## underneath a build that worked. Changing this file re-resolves
+## the same ref: since v0.13.0, its v0.13.x branch, so fixes without
+## breaking changes come in by a lock update; dependencies.lock holds the
+## commit a build used. Changing this file re-resolves
 ## dependencies.lock on the next build; read that diff before committing.
 ##
 ## u-unprofit-0001: on the umode branch every feckless pin is feckless-libs'
@@ -22,42 +23,42 @@ dependencies:
   feckless_abi:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi
-    version: "v0.13.0"
+    version: "v0.13.x"
   feckless_abi_nvs:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi_nvs
-    version: "v0.13.0"
+    version: "v0.13.x"
   feckless_abi_camera:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi_camera
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # The game, the best scores and the settings, in NVS (main/save.c).
   # v0.4.0 is the first tag with it.
   feckless_nvs_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_nvs_handler
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # The settings' licences table (libversions.h), generated when elf/ is
   # configured. v0.8.7 is the first tag with it.
   feckless_libversions:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_libversions
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # The panel, the backlight, gfx and Ark12.
   feckless_graphics_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_graphics_handler
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # tab5io (the I2C bus and expanders) and touch. The rest of the
   # component (USB host, audio, battery, clock) is built but not started.
   feckless_drivers:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_drivers
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # usb_host_uac, which feckless_drivers requires by name and links:
   # feckless-libs' copy since v0.3.0, the registry's 1.5.0 with the
@@ -66,7 +67,7 @@ dependencies:
   usb_host_uac:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_uac
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # The camera, for Scan a code: the SC202CS as grey frames, through
   # esp_video 2.5.0 (its own manifest pins that). Written here, in
@@ -75,7 +76,7 @@ dependencies:
   feckless_camera:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_camera
-    version: "v0.13.0"
+    version: "v0.13.x"
 
   # u-unprofit-0001: a box. feckless_box_libc goes into the ELF
   # (feckless_abi_box_elf()); the box itself, feckless_umode and
@@ -83,15 +84,15 @@ dependencies:
   feckless_box_libc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_libc
-    version: "v0.13.0"
+    version: "v0.13.x"
   feckless_umode:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_umode
-    version: "v0.13.0"
+    version: "v0.13.x"
   feckless_box_calls:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_calls
-    version: "v0.13.0"
+    version: "v0.13.x"
   # What feckless_box_calls requires by name and the game did not pin: it
   # answers a boxed app's storage calls too, so the storage handler, and
   # that the FatFs and USB mass-storage forks (Lothesome's u-lothesome-0002
@@ -100,18 +101,18 @@ dependencies:
   feckless_storage_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_storage_handler
-    version: "v0.13.0"
+    version: "v0.13.x"
   fatfs:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/fatfs
-    version: "v0.13.0"
+    version: "v0.13.x"
   usb_host_msc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_msc
-    version: "v0.13.0"
+    version: "v0.13.x"
   # 0003: the way back to the launcher (feckless 9023: in a box's ELF its
   # answer is the box's); in the ELF and the .bin alike.
   feckless_launcher:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_launcher
-    version: "v0.13.0"
+    version: "v0.13.x"
